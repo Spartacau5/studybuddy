@@ -46,7 +46,7 @@ export default function useWebcam(onDistraction) {
 
     async function start() {
       try {
-        // Get webcam stream — 1280x720 for best detection accuracy
+        // Get webcam stream
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { width: 640, height: 480, facingMode: 'user' },
           audio: false,
@@ -82,15 +82,40 @@ export default function useWebcam(onDistraction) {
         rollingRef.current.reset();
         firedRef.current = false;
         intervalRef.current = setInterval(runDetection, DETECT_INTERVAL_MS);
+
+        // If the OS kills the camera track (e.g. on sleep), restart immediately
+        const videoTrack = stream.getVideoTracks()[0];
+        if (videoTrack) {
+          videoTrack.addEventListener('ended', () => {
+            if (!cancelled) {
+              stopAll();
+              start();
+            }
+          });
+        }
       } catch (err) {
         console.warn('[useWebcam] Failed to start:', err.message);
       }
     }
 
+    // On wake from sleep/lock the document becomes visible again.
+    // Check whether the stream tracks are dead and restart if so.
+    function handleVisibilityChange() {
+      if (document.hidden) return;
+      const s = streamRef.current;
+      const isDead = !s || s.getVideoTracks().some((t) => t.readyState === 'ended');
+      if (isDead) {
+        stopAll();
+        start();
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     start();
 
     return () => {
       cancelled = true;
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       stopAll();
     };
   }, [enabled]); // eslint-disable-line react-hooks/exhaustive-deps

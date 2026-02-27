@@ -2,7 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Transparent background for the Electron overlay */
 html,
 body,
 #root {
@@ -12,4 +11,66 @@ body,
   height: 100%;
   overflow: hidden;
   background: transparent;
+  font-family: 'Nunito', system-ui, sans-serif;
+}
+
+@layer components {
+  /* ── Core panel ── */
+  .anime-panel {
+    @apply backdrop-blur-xl rounded-2xl p-4;
+    background: rgba(10, 6, 20, 0.91);
+    border: 1px solid rgba(192, 132, 252, 0.18);
+    box-shadow:
+      0 8px 32px rgba(0, 0, 0, 0.45),
+      0 0 0 1px rgba(192, 132, 252, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    color: #ede0ff;
+  }
+
+  /* ── Tiny spaced label ── */
+  .label-text {
+    @apply text-[10px] tracking-widest uppercase;
+    color: #6b5d82;
+  }
+
+  /* ── Unified input ── */
+  .anime-input {
+    @apply w-full bg-transparent rounded-xl px-3 py-1.5 text-sm outline-none;
+    border: 1px solid rgba(192, 132, 252, 0.15);
+    color: #ede0ff;
+    transition: border-color 0.2s;
+  }
+  .anime-input::placeholder {
+    color: #3d3050;
+  }
+  .anime-input:focus {
+    border-color: rgba(192, 132, 252, 0.45);
+  }
+
+  /* ── Gradient CTA button ── */
+  .btn-primary {
+    @apply w-full py-2 rounded-full text-sm font-semibold text-white transition-opacity;
+    background: linear-gradient(135deg, #c084fc, #f472b6);
+    box-shadow: 0 4px 14px rgba(192, 132, 252, 0.25);
+  }
+  .btn-primary:hover {
+    opacity: 0.88;
+  }
+
+  /* ── Ghost preset pill ── */
+  .preset-pill {
+    @apply flex-1 py-1 rounded-full text-xs font-medium transition-all;
+    border: 1px solid rgba(192, 132, 252, 0.2);
+    color: #7c6e96;
+  }
+  .preset-pill:hover {
+    border-color: rgba(192, 132, 252, 0.5);
+    color: #c084fc;
+  }
+  .preset-pill.active {
+    background: linear-gradient(135deg, #c084fc, #f472b6);
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 2px 8px rgba(192, 132, 252, 0.3);
+  }
 }

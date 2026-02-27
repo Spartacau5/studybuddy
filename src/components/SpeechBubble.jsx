@@ -1,14 +1,6 @@
 import { useState, useEffect } from 'react';
 
-/**
- * Comic-style speech bubble that fades in, shows for `duration` ms, then fades out.
- * When `message` changes to a new truthy value the cycle restarts.
- * Calls `onDone()` after the fade-out completes so the parent can clear state.
- *
- * If `showSnooze` is true, a "Snooze 15 min" button appears (for distraction nudges).
- */
 export default function SpeechBubble({ message, duration = 5000, onDone, showSnooze, onSnooze }) {
-  // "hidden" | "fade-in" | "visible" | "fade-out"
   const [phase, setPhase] = useState('hidden');
   const FADE_MS = 400;
 
@@ -18,16 +10,9 @@ export default function SpeechBubble({ message, duration = 5000, onDone, showSno
       return;
     }
 
-    // Start fade-in
     setPhase('fade-in');
-
-    // After fade-in finishes → visible
     const t1 = setTimeout(() => setPhase('visible'), FADE_MS);
-
-    // After visible duration → fade-out
     const t2 = setTimeout(() => setPhase('fade-out'), FADE_MS + duration);
-
-    // After fade-out finishes → notify parent
     const t3 = setTimeout(() => {
       setPhase('hidden');
       onDone?.();
@@ -46,27 +31,47 @@ export default function SpeechBubble({ message, duration = 5000, onDone, showSno
 
   return (
     <div
-      className="absolute bottom-3/4 left-1/2 z-10 bg-white rounded-2xl px-4 py-2 shadow-lg text-center"
+      className="absolute bottom-3/4 left-1/2 z-10 rounded-2xl px-4 py-2.5 text-center"
       style={{
         opacity,
         transition: `opacity ${FADE_MS}ms ease`,
         ...(phase === 'fade-in' && { opacity: 1 }),
+        background: 'rgba(255, 255, 255, 0.97)',
+        boxShadow: '0 4px 20px rgba(192, 132, 252, 0.22), 0 2px 6px rgba(0,0,0,0.08)',
+        minWidth: '150px',
+        maxWidth: '240px',
+        width: 'max-content',
+        transform: 'translateX(-50%)',
       }}
     >
-      <p className="text-sm text-gray-700 whitespace-nowrap">{message}</p>
+      <p
+        className="text-sm font-semibold leading-snug"
+        style={{ color: '#2d1b4e', fontFamily: 'Nunito, system-ui' }}
+      >
+        {message}
+      </p>
       {showSnooze && (
         <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onSnooze?.();
-          }}
-          className="mt-1 text-xs text-indigo-500 hover:text-indigo-700 transition-colors"
+          onClick={(e) => { e.stopPropagation(); onSnooze?.(); }}
+          className="mt-1 text-xs transition-colors"
+          style={{ color: '#c084fc' }}
+          onMouseEnter={(e) => (e.target.style.color = '#a855f7')}
+          onMouseLeave={(e) => (e.target.style.color = '#c084fc')}
         >
-          Snooze 15 min
+          snooze 15 min
         </button>
       )}
-      {/* Notch pointing down-left toward the character */}
-      <div className="absolute -bottom-2 left-3 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-white" />
+      {/* Tail pointing toward character */}
+      <div
+        className="absolute -bottom-2 left-4"
+        style={{
+          width: 0,
+          height: 0,
+          borderLeft: '6px solid transparent',
+          borderRight: '6px solid transparent',
+          borderTop: '8px solid rgba(255, 255, 255, 0.97)',
+        }}
+      />
     </div>
   );
 }

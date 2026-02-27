@@ -25,28 +25,40 @@ export default function SessionPanel({ onClose, onOpenSettings }) {
   // --- Active session view ---
   if (isActive) {
     return (
-      <div
-        className="w-56 bg-gray-900/95 backdrop-blur rounded-xl p-4 shadow-2xl text-white"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <p className="text-xs text-gray-400 mb-1">Focusing on</p>
-        <p className="text-sm font-medium truncate mb-3">{goal}</p>
+      <div className="anime-panel w-52" onClick={(e) => e.stopPropagation()}>
+        <p className="label-text mb-1">now focusing</p>
+        <p className="text-sm font-semibold truncate mb-4" style={{ color: '#ede0ff' }}>
+          {goal}
+        </p>
 
-        <p className="text-3xl font-mono text-center mb-3">
+        <p
+          className="text-4xl font-mono text-center mb-5 tabular-nums"
+          style={{
+            background: 'linear-gradient(135deg, #c084fc, #f472b6)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+          }}
+        >
           {formatTime(timeRemaining)}
         </p>
 
         <button
           onClick={() => { cancelSession(); onClose(); }}
-          className="w-full text-xs text-gray-400 hover:text-red-400 transition-colors"
+          className="w-full text-xs transition-colors"
+          style={{ color: '#6b5d82' }}
+          onMouseEnter={(e) => (e.target.style.color = '#f472b6')}
+          onMouseLeave={(e) => (e.target.style.color = '#6b5d82')}
         >
-          Cancel session
+          end session
         </button>
         <button
           onClick={onOpenSettings}
-          className="w-full mt-2 text-xs text-gray-500 hover:text-gray-300 transition-colors"
+          className="w-full mt-1.5 text-[10px] transition-colors"
+          style={{ color: '#3d3050' }}
+          onMouseEnter={(e) => (e.target.style.color = '#6b5d82')}
+          onMouseLeave={(e) => (e.target.style.color = '#3d3050')}
         >
-          Settings
+          settings
         </button>
       </div>
     );
@@ -54,58 +66,52 @@ export default function SessionPanel({ onClose, onOpenSettings }) {
 
   // --- Setup view ---
   return (
-    <div
-      className="w-64 bg-gray-900/95 backdrop-blur rounded-xl p-4 shadow-2xl text-white"
-      onClick={(e) => e.stopPropagation()}
-    >
-      <p className="text-xs text-gray-400 mb-2">What are you working on?</p>
+    <div className="anime-panel w-56" onClick={(e) => e.stopPropagation()}>
+      <p className="label-text mb-1.5">what are you working on?</p>
       <input
         type="text"
         value={inputGoal}
         onChange={(e) => setInputGoal(e.target.value)}
-        placeholder="e.g. Finish wireframes"
-        className="w-full bg-gray-800 rounded-lg px-3 py-1.5 text-sm outline-none focus:ring-1 focus:ring-indigo-400 placeholder-gray-500 mb-3"
+        placeholder="e.g. finish wireframes"
+        className="anime-input mb-3"
         onKeyDown={(e) => e.key === 'Enter' && handleStart()}
       />
 
-      <p className="text-xs text-gray-400 mb-2">Duration (min)</p>
-      <div className="flex gap-1.5 mb-2">
+      <p className="label-text mb-1.5">duration</p>
+      <div className="flex gap-1 mb-2">
         {PRESETS.map((m) => (
           <button
             key={m}
             onClick={() => { setSelectedMin(m); setCustomMin(''); }}
-            className={`flex-1 py-1 rounded-md text-xs font-medium transition-colors ${
-              selectedMin === m && !customMin
-                ? 'bg-indigo-500 text-white'
-                : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-            }`}
+            className={`preset-pill${selectedMin === m && !customMin ? ' active' : ''}`}
           >
             {m}
           </button>
         ))}
       </div>
+
       <input
         type="number"
         value={customMin}
         onChange={(e) => { setCustomMin(e.target.value); setSelectedMin(0); }}
-        placeholder="Custom minutes"
+        placeholder="custom min"
         min="1"
-        className="w-full bg-gray-800 rounded-lg px-3 py-1.5 text-sm outline-none focus:ring-1 focus:ring-indigo-400 placeholder-gray-500 mb-3"
+        className="anime-input mb-4"
         onKeyDown={(e) => e.key === 'Enter' && handleStart()}
       />
 
-      <button
-        onClick={handleStart}
-        className="w-full bg-indigo-500 hover:bg-indigo-600 transition-colors rounded-lg py-2 text-sm font-medium"
-      >
-        Start focusing
+      <button onClick={handleStart} className="btn-primary">
+        start focusing ✦
       </button>
 
       <button
         onClick={onOpenSettings}
-        className="w-full mt-2 text-xs text-gray-500 hover:text-gray-300 transition-colors"
+        className="w-full mt-2.5 text-[10px] tracking-widest uppercase transition-colors"
+        style={{ color: '#3d3050' }}
+        onMouseEnter={(e) => (e.target.style.color = '#6b5d82')}
+        onMouseLeave={(e) => (e.target.style.color = '#3d3050')}
       >
-        Settings
+        settings
       </button>
     </div>
   );
